@@ -131,8 +131,8 @@ export const RoomsPage: React.FC = () => {
         <HeroSearchPanel compact />
       </div>
 
-      {/* 3. Main Content: Filter & Listing */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* 3. Main Content: Filter & Listing (scroll target of the search bar's button) */}
+      <div id="room-results" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28">
         {/* Controls Toolbar: Categories, View Toggle, Sorting */}
         <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
           {/* Category Tabs */}

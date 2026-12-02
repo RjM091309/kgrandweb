@@ -12,8 +12,14 @@ interface HeroSearchPanelProps {
 
 const CATEGORIES = ROOM_CATEGORIES;
 
+/** yyyy-MM-dd → "Dec 3", read as a local date (not UTC) so the day never shifts. */
+const shortDate = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+};
+
 export const HeroSearchPanel: React.FC<HeroSearchPanelProps> = ({ compact = false, layout = 'bar' }) => {
-  const { searchState, updateSearch, navigateTo } = useHotel();
+  const { searchState, updateSearch, navigateTo, currentPage, refreshAvailability, showNotification } = useHotel();
   const [showGuestDropdown, setShowGuestDropdown] = useState(false);
   const guestRef = useRef<HTMLDivElement>(null);
   const guestTotal = GUESTS_PER_ROOM * searchState.roomsCount; // fixed for now: 2 guests per room
@@ -40,7 +46,15 @@ export const HeroSearchPanel: React.FC<HeroSearchPanelProps> = ({ compact = fals
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setShowGuestDropdown(false);
-    navigateTo('rooms');
+    if (currentPage !== 'rooms') {
+      navigateTo('rooms');
+      return;
+    }
+    // Already on the rooms page, so navigating changes nothing on screen: refresh the numbers,
+    // bring the room list into view and say which dates it is for, so the click visibly does something.
+    refreshAvailability();
+    document.getElementById('room-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showNotification(`Showing availability for ${shortDate(searchState.checkIn)} – ${shortDate(searchState.checkOut)}`);
   };
 
   const dateField = (
